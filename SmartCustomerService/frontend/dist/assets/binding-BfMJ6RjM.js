@@ -1,1 +1,0 @@
-import{H as t}from"./index-CSI8Hmpc.js";function e(r){return t.get("/user/products",{params:r})}function n(r){return t.post("/user/products/bind",r)}function o(r){return t.delete(`/user/products/${r}`)}function s(r){return t.get("/user/products/serial/"+r)}export{s as a,n as b,e as g,o as u};

@@ -9,8 +9,13 @@ load_dotenv()
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# 上传目录
 UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
 os.makedirs(os.path.join(UPLOAD_FOLDER, 'products'), exist_ok=True)
+
+# 前端静态文件目录（生产模式由 Flask 直接服务）
+FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frontend_dist')
+SERVE_FRONTEND = os.getenv('SERVE_FRONTEND', 'false').lower() == 'true'
 
 def create_app():
     app = Flask(__name__)
@@ -61,6 +66,33 @@ def create_app():
     @app.route('/api/health')
     def health():
         return {'status': 'ok'}
+    
+    # ========== 生产模式：Flask 直接服务前端静态文件 ==========
+    if SERVE_FRONTEND and os.path.exists(FRONTEND_DIR):
+        @app.route('/')
+        def serve_index():
+            return send_from_directory(FRONTEND_DIR, 'index.html')
+        
+        @app.route('/assets/<path:filename>')
+        def serve_assets(filename):
+            return send_from_directory(os.path.join(FRONTEND_DIR, 'assets'), filename)
+        
+        @app.route('/favicon.ico')
+        def serve_favicon():
+            favicon_path = os.path.join(FRONTEND_DIR, 'favicon.ico')
+            if os.path.exists(favicon_path):
+                return send_from_directory(FRONTEND_DIR, 'favicon.ico')
+            return '', 204
+        
+        # SPA fallback：非 API/非静态资源的请求返回 index.html
+        @app.route('/<path:path>')
+        def serve_frontend_spa(path):
+            file_path = os.path.join(FRONTEND_DIR, path)
+            if os.path.isfile(file_path):
+                return send_from_directory(FRONTEND_DIR, path)
+            return send_from_directory(FRONTEND_DIR, 'index.html')
+    
+    # ========== 用户统计 ==========
     
     @app.route('/api/user/statistics', methods=['GET'])
     @jwt_required()

@@ -1,1 +1,0 @@
-import{H as e}from"./index-CSI8Hmpc.js";function s(r){return e.get("/user/repair-orders",{params:r})}function u(r){return e.get("/admin/repair-orders",{params:r})}function i(r,t){return e.put(`/admin/repair-orders/${r}/status`,t)}export{u as a,s as g,i as u};
