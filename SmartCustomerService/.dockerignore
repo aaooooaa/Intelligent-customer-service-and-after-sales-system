@@ -1,0 +1,20 @@
+__pycache__
+*.pyc
+*.pyo
+.env
+venv
+.venv
+.git
+.gitignore
+
+# 前端
+frontend/node_modules
+frontend/dist
+
+# 设计文档
+设计文档
+
+# 旧的 docker-compose 文件（如不需要多服务）
+docker-compose.yml
+
+*.md
